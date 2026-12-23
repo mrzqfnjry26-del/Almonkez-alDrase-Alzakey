@@ -1,0 +1,6 @@
+{
+  "name": "المُنقذ الدراسي الذكي",
+  "description": "شرح الدروس بالعامية المصرية، امتحانات ذكية، ألعاب تعليمية ومسابقات لطلبة مصر من الحضانة للثانوي.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
