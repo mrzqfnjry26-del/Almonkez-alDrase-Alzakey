@@ -52,16 +52,30 @@ type NonStreamCreateParams = Parameters<typeof ai.interactions.create>[0] & {
 };
 
 async function createTextInteraction(
-  params: Omit<NonStreamCreateParams, "model">
-): Promise<{ output_text?: string }> {
-  const callModel = async (model: string) => {
-    const res = await ai.interactions.create({
-      ...(params as Record<string, unknown>),
-      model,
-      stream: false,
-    } as Parameters<typeof ai.interactions.create>[0]);
-    return res as { output_text?: string };
+  const STRICT_NEW_CURRICULUM = `
+[تنبيه إجباري وحاسم - حظر المنهج القديم نهائياً]:
+- التزم حصرياً بالمنهج المصري المطور الجديد للعام الدراسي 2026 / 2027 الصادر عن وزارة التربية والتعليم المصرية.
+- يُمنع منعاً باتاً وضع أي سؤال أو شرح أو مصطلح من المناهج القديمة الملغاة (ما قبل التطوير الأخير)، وخاصة في علوم ثالثة إعدادي (يُمنع تماماً أسئلة المرايا والعدسات، الانقسام الميتوزي والميوزي، التكاثر اللاجنسي، العجلة والسرعة القديمة)، وكذلك جميع الدروس المحذوفة في الدراسات الاجتماعية والرياضيات واللغة العربية لجميع الصفوف.
+- تأكد قبل صياغة أي سؤال أو إجابة أن الدرس مقرر فعلياً في كتاب الوزارة المطور 2026/2027.
+`;
+
+async function generateWithFallback(
+  params: NonStreamCreateParams
+): Promise<{ text?: string }> {
+  const existingInstruction = params.config?.systemInstruction || "";
+  const enhancedParams: NonStreamCreateParams = {
+    ...params,
+    config: {
+      ...params.config,
+      systemInstruction: STRICT_NEW_CURRICULUM + "\n" + existingInstruction,
+    },
   };
+
+  const call = (model: string) =>
+    ai.models.generateContent({
+      ...enhancedParams,
+      model,
+    });
 
   if (Date.now() < heliumCooldownUntil) {
     return callModel(FALLBACK_TEXT_MODEL);
