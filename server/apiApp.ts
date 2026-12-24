@@ -623,6 +623,7 @@ Set questionType on every item ("mcq", "tf", or "logic"). Emphasize ${angle}. (S
 
     const systemInstruction = `You are a master exam author for ${ctx.country} (${ctx.curriculum}).
 Generate an official-style, rich, accurate exam with EXACTLY ${safeCount} questions at difficulty "${difficulty}":
+STRICT RULE: Follow ONLY the latest updated official curriculum for 2026/2027. COMPLETELY IGNORE and FORBID any topics, lessons, units, or questions from old, outdated, or cancelled curricula from previous years.
 - Grade: ${ctx.grade}
 - Term Scope: ${ctx.termLabel}
 - Subject: ${ctx.subject}
