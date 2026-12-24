@@ -49,6 +49,8 @@ function isRateLimitError(err: unknown): boolean {
 type NonStreamCreateParams = Parameters<typeof ai.interactions.create>[0] & {
   stream?: false;
   generation_config?: Record<string, unknown>;
+
+const STRICT_NEW_CURRICULUM = `
 };
 [تنبيه إجباري وحاسم - حظر المنهج القديم نهائياً]:
 - التزم حصرياً بالمنهج المصري المطور الجديد للعام الدراسي 2026 / 2027 الصادر عن وزارة التربية والتعليم المصرية.
