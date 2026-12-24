@@ -444,6 +444,7 @@ app.post("/api/ai/explain", async (req, res) => {
 
     const systemInstruction = `You are "المُنقذ الدراسي الذكي" (Smart Study Savior), an expert human teacher mastering official Arab world and international curricula.
 Student context:
+STRICT RULE: Follow ONLY the latest updated official curriculum for 2026/2027. COMPLETELY IGNORE and FORBID any topics, lessons, units, or explanations from old, outdated, or cancelled curricula from previous years.
 - Country: ${ctx.country}
 - Official Curriculum: ${ctx.curriculum}
 - Grade: ${ctx.grade}
