@@ -50,51 +50,51 @@ type NonStreamCreateParams = Parameters<typeof ai.interactions.create>[0] & {
   stream?: false;
   generation_config?: Record<string, unknown>;
 };
-const STRICT_NEW_CURRICULUM = `
-[تنبيه إجباري وحاسم - حظر المنهج القديم نهائياً]:
-- التزم حصرياً بالمنهج المصري المطور الجديد للعام الدراسي 2026 / 2027 الصادر عن وزارة التربية والتعليم المصرية.
-- يُمنع منعاً باتاً وضع أي سؤال أو شرح أو مصطلح من المناهج القديمة الملغاة (ما قبل التطوير الأخير)، وخاصة في علوم ثالثة إعدادي (يُمنع تماماً أسئلة المرايا والعدسات، الانقسام الميتوزي والميوزي، التكاثر اللاجنسي، العجلة والسرعة القديمة)، وكذلك جميع الدروس المحذوفة في الدراسات الاجتماعية والرياضيات واللغة العربية لجميع الصفوف.
-- تأكد قبل صياغة أي سؤال أو إجابة أن الدرس مقرر فعلياً في كتاب الوزارة المطور 2026/2027.
-`;
+const  STRICT_NEW_CURRICULUM = `
+[تنبيه إجباري واسم - حظر البناء القديم نهائياً]:
+- التزمت حصرياً بالمنهج المصري المطور الجديد اصدار 2026 / 2027 وطالبة وزارة التربية والتعليم.
+- يُمنع منعاً باتاً وضع أي سؤال أو شرح أو مصطلح من المناهج القديمة الملغاة (ما قبل التطوير الأخير)، وخاصة في علوم ثالثة إعدادي (يُمنع معًا أسئلة المرايا والعدسات، توثيق الميتوزي والميوزي، التكاثر اللاجنسي، المتعة والسرعة القديمة)، بالإضافة إلى جميع الدروس المحذوفة في الدراسات والرياضيات الاجتماعية والعربية لجميع الصفوف.
+- التأكد قبل صياغة أي سؤال أو إجابة أن الدرس فعلياً في كتاب الوزارة المطور 2026/2027.
+` ;
 
-async function createTextInteraction(
-  params: NonStreamCreateParams
-): Promise<{ text?: string }> {
-  const callModel = (model: string) =>
-    ai.models.generateContent({
-      ...params,
-      contents: STRICT_NEW_CURRICULUM + "\n\n" + (typeof params.contents === "string" ? params.contents : JSON.stringify(params.contents)),
-      model,
-    });
+async  function  createTextInteraction (
+  المعلمات : NonStreamCreateParams
+) : وعد < {  نص ؟: سلسلة نصية  } > {
+  const  callModel = ( model : string ) =>
+    ai.models.generateContent ( {​​​​
+      ... المعلمات ،
+      المحتويات : المنهج الجديد الصارم + " \ n \ n " + ( نوع المعلمات.المحتويات  === " سلسلة نصية " ؟ المعلمات.المحتويات : JSON.stringify ( المعلمات.المحتويات ) ) ,),
+      نموذج،model,
+    });});
 
-  if (Date.now() < heliumCooldownUntil) {
-    return callModel(FALLBACK_TEXT_MODEL);
-  }
-  try {
-    return await callModel(MODEL);
-  } catch (err) {
-    if (isRateLimitError(err)) {
-      heliumCooldownUntil = Date.now() + 30 * 60 * 1000;
-      console.warn(`Model ${MODEL} hit Free Tier 429 quota; switching to ${FALLBACK_TEXT_MODEL} for 30m.`);
-      return callModel(FALLBACK_TEXT_MODEL);
-    }
-    throw err;
-  }
+  إذا كان الوقت الحالي أقل من وقت تبريد الهيليوم حتى {if (Date.now() < heliumCooldownUntil) {
+    إرجاع callModel(FALLBACK_TEXT_MODEL);return callModel(FALLBACK_TEXT_MODEL);
+  }}
+  حاول {try {
+    return await callModel(MODEL);return await callModel(MODEL);
+  } catch (err) {} catch (err) {
+    إذا كان if (isRateLimitError(err) || String(err).includes("503") || String(err).includes("UNAVAILABLE")) {
+      HeliumCooldownUntil = Date.now() + 30 * 60 * 1000;heliumCooldownUntil = Date.now() + 30 * 60 * 1000;
+      console.warn(`وصل النموذج ${MODEL} إلى حصة المستوى المجاني 429؛ سيتم التبديل إلى ${FALLBACK_TEXT_MODEL} لمدة 30 دقيقة.`);console.warn(`Model ${MODEL} hit Free Tier 429 quota; switching to ${FALLBACK_TEXT_MODEL} for 30m.`);
+      إرجاع callModel(FALLBACK_TEXT_MODEL);return callModel(FALLBACK_TEXT_MODEL);
+    }}
+    throw err;throw err;
+  }}
 }
 
-function pcm24ToWavBase64(pcmChunks: Buffer[], sampleRate = 24000): string {
-  const pcmData = Buffer.concat(pcmChunks);
-  const header = Buffer.alloc(44);
-  header.write("RIFF", 0);
-  header.writeUInt32LE(36 + pcmData.length, 4);
-  header.write("WAVE", 8);
-  header.write("fmt ", 12);
-  header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20); // PCM
-  header.writeUInt16LE(1, 22); // mono
-  header.writeUInt32LE(sampleRate, 24);
-  header.writeUInt32LE(sampleRate * 2, 28); // byte rate
-  header.writeUInt16LE(2, 32); // block align
+دالة pcm24ToWavBase64(pcmChunks: Buffer[], sampleRate = 24000): string { pcm24ToWavBase64(pcmChunks: Buffer[], sampleRate = 24000): string {
+  const pcmData = Buffer.concat(pcmChunks);const pcmData = Buffer.concat(pcmChunks);
+  const header = Buffer.alloc(44);const header = Buffer.alloc(44);
+  header.write("RIFF", 0);header.write("RIFF", 0);
+  header.writeUInt32LE(36 + pcmData.length, 4);header.writeUInt32LE(36 + pcmData.length, 4);
+  header.write("WAVE", 8);header.write("WAVE", 8);
+  header.write("fmt ", 12);header.write("fmt ", 12);
+  header.writeUInt32LE(16, 16);header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20); // PCMheader.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(1, 22); // monoheader.writeUInt16LE(1, 22); // mono
+  header.writeUInt32LE(sampleRate, 24);header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(sampleRate * 2, 28); // معدل البايتheader.writeUInt32LE(sampleRate * 2, 28); // byte rate
+  header.writeUInt16LE(2, 32); // محاذاة الكتلةheader.writeUInt16LE(2, 32); // block align
   header.writeUInt16LE(16, 34); // bits per sample
   header.write("data", 36);
   header.writeUInt32LE(pcmData.length, 40);
