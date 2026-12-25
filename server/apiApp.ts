@@ -26,10 +26,8 @@ const ai = new GoogleGenAI({
     },
   },
 });
-
 const liveAi = new GoogleGenAI({
   apiKey,
-  apiVersion: "v1beta",
   httpOptions: {
     headers: {
       "x-goog-api-key": apiKey,
@@ -38,8 +36,9 @@ const liveAi = new GoogleGenAI({
 });
 
 const MODEL = "gemini-2.5-flash";
-const FALLBACK_TEXT_MODEL = "gemini-2.0-flash";
-const LIVE_MODEL = "gemini-2.5-flash";
+const FALLBACK_TEXT_MODEL = "gemini-2.5-flash-lite";
+const LIVE_MODEL = "gemini-2.5-flash-native-audio-preview-12-2025";
+
 const ALLOWED_MALE_VOICES = new Set(["Charon", "Puck", "Fenrir"]);
 const EGYPTIAN_TEACHER_PERSONA =
   "أنت معلم مصري خبير تشرح باللهجة المصرية المحببة والمبسطة، أسلوبك مشجع وواضح ومباشر للطلاب.";
