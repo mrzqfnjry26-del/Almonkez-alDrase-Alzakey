@@ -68,18 +68,54 @@ const STRICT_NEW_CURRICULUM = `
 `;
 
 async function createTextInteraction(
-  params: NonStreamCreateParams
-): Promise<{ text?: string }> {
-  const callModel = (model: string) =>
-    ai.models.generateContent({
-      ...params,
-      contents: STRICT_NEW_CURRICULUM + "\n\n" + (typeof params.contents === "string" ? params.contents : JSON.stringify(params.contents)),
-      model,
+  params: Record<string, any>
+): Promise<{ output_text?: string; text?: string }> {
+  const rawInput = params.input ?? params.contents ?? "";
+  let normalizedContents: any;
+
+  if (Array.isArray(rawInput)) {
+    normalizedContents = rawInput.map((item: any) => {
+      if (item && item.type === "image" && item.data) {
+        return {
+          inlineData: {
+            mimeType: item.mime_type || "image/jpeg",
+            data: item.data,
+          },
+        };
+      }
+      if (item && item.type === "text") {
+        return { text: STRICT_NEW_CURRICULUM + "\n\n" + (item.text || "") };
+      }
+      return item;
     });
+  } else {
+    normalizedContents = STRICT_NEW_CURRICULUM + "\n\n" + String(rawInput);
+  }
+
+  const config: Record<string, any> = {};
+  if (params.system_instruction) {
+    config.systemInstruction = STRICT_NEW_CURRICULUM + "\n\n" + params.system_instruction;
+  }
+  if (params.response_format?.mime_type) {
+    config.responseMimeType = params.response_format.mime_type;
+  }
+  if (params.response_format?.schema) {
+    config.responseSchema = params.response_format.schema;
+  }
+
+  const callModel = async (model: string) => {
+    const res = await ai.models.generateContent({
+      model,
+      contents: normalizedContents,
+      config,
+    });
+    return { output_text: res.text, text: res.text };
+  };
 
   if (Date.now() < heliumCooldownUntil) {
     return callModel(FALLBACK_TEXT_MODEL);
   }
+
   try {
     return await callModel(MODEL);
   } catch (err) {
@@ -90,8 +126,6 @@ async function createTextInteraction(
     }
     throw err;
   }
-}
-
 }
 
 function pcm24ToWavBase64(pcmChunks: Buffer[], sampleRate = 24000): string {
