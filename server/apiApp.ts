@@ -83,19 +83,19 @@ async function createTextInteraction(
 
 }
 
-دالة pcm24ToWavBase64(pcmChunks: Buffer[], sampleRate = 24000): string { pcm24ToWavBase64(pcmChunks: Buffer[], sampleRate = 24000): string {
-  const pcmData = Buffer.concat(pcmChunks);const pcmData = Buffer.concat(pcmChunks);
-  const header = Buffer.alloc(44);const header = Buffer.alloc(44);
-  header.write("RIFF", 0);header.write("RIFF", 0);
-  header.writeUInt32LE(36 + pcmData.length, 4);header.writeUInt32LE(36 + pcmData.length, 4);
-  header.write("WAVE", 8);header.write("WAVE", 8);
-  header.write("fmt ", 12);header.write("fmt ", 12);
-  header.writeUInt32LE(16, 16);header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20); // PCMheader.writeUInt16LE(1, 20); // PCM
-  header.writeUInt16LE(1, 22); // monoheader.writeUInt16LE(1, 22); // mono
-  header.writeUInt32LE(sampleRate, 24);header.writeUInt32LE(sampleRate, 24);
-  header.writeUInt32LE(sampleRate * 2, 28); // معدل البايتheader.writeUInt32LE(sampleRate * 2, 28); // byte rate
-  header.writeUInt16LE(2, 32); // محاذاة الكتلةheader.writeUInt16LE(2, 32); // block align
+function pcm24ToWavBase64(pcmChunks: Buffer[], sampleRate = 24000): string {
+  const pcmData = Buffer.concat(pcmChunks);
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + pcmData.length, 4);
+  header.write("WAVE", 8);
+  header.write("fmt ", 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(1, 22); // mono
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(sampleRate * 2, 28); // byte rate
+  header.writeUInt16LE(2, 32); // block align
   header.writeUInt16LE(16, 34); // bits per sample
   header.write("data", 36);
   header.writeUInt32LE(pcmData.length, 40);
