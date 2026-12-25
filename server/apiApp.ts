@@ -19,12 +19,12 @@ app.use((req, res, next) => {
 const apiKey = (process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || "").trim();
 
 const ai = new GoogleGenAI({
-  vertexai: true,
+  
   apiKey,
 });
 
 const liveAi = new GoogleGenAI({
-  vertexai: true,
+  
   apiKey,
 });
 
