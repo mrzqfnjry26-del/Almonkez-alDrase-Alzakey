@@ -16,22 +16,61 @@ app.use((req, res, next) => {
   return jsonParser(req, res, next);
 });
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: { headers: { "User-Agent": "aistudio-build" } },
-});
+const apiKey = (process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || "").trim();
+const isVertexExpress = apiKey.startsWith("AQ.");
 
-// Dedicated v1beta client for Gemini Live API real-time bidirectional voice calls
-const liveAi = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  apiVersion: "v1beta",
-  httpOptions: { headers: { "User-Agent": "aistudio-build" } },
-});
+const ai = new GoogleGenAI(
+  isVertexExpress
+    ? {
+        vertexai: true,
+        apiKey,
+        httpOptions: {
+          headers: {
+            "User-Agent": "aistudio-build",
+            "x-goog-api-key": apiKey,
+          },
+        },
+      }
+    : {
+        apiKey,
+        httpOptions: {
+          headers: {
+            "User-Agent": "aistudio-build",
+            "x-goog-api-key": apiKey,
+          },
+        },
+      }
+);
 
-const MODEL = "gemini-3.5-flash-lite";
-const FALLBACK_TEXT_MODEL = "gemini-2.5-flash";
-const LIVE_MODEL = "gemini-4-live";
-const ALLOWED_MALE_VOICES = new Set(["Charon", "Puck", "Fenrir"]);
+const liveAi = new GoogleGenAI(
+  isVertexExpress
+    ? {
+        vertexai: true,
+        apiKey,
+        apiVersion: "v1beta",
+        httpOptions: {
+          headers: {
+            "User-Agent": "aistudio-build",
+            "x-goog-api-key": apiKey,
+          },
+        },
+      }
+    : {
+        apiKey,
+        apiVersion: "v1beta",
+        httpOptions: {
+          headers: {
+            "User-Agent": "aistudio-build",
+            "x-goog-api-key": apiKey,
+          },
+        },
+      }
+);
+
+const MODEL = "gemini-2.5-flash";
+const FALLBACK_TEXT_MODEL = "gemini-2.0-flash";
+const LIVE_MODEL = "gemini-2.5-flash";
+
 const EGYPTIAN_TEACHER_PERSONA =
   "أنت مدرس مصري شاب دمه خفيف وبتتكلم مصري عامي 100% زي أهل القاهرة والمنيا، ممنوع تتكلم فصحى نهائياً. رد فوراً بجمل قصيرة ومركزة ومباشرة (3 إلى 4 جمل قصيرة كحد أقصى بدون مقدمات طويلة) عشان الصوت يوصلك للطالب في أقل من ثانية.";
 const ttsCache = new Map<string, { audioBase64: string; mimeType: string; voice: string; language: string }>();
