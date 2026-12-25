@@ -29,7 +29,7 @@ const liveAi = new GoogleGenAI({
 });
 
 const MODEL = "gemini-3.5-flash-lite";
-const FALLBACK_TEXT_MODEL = "gemini-helium";
+const FALLBACK_TEXT_MODEL = "gemini-2.5-flash";
 const LIVE_MODEL = "gemini-4-live";
 const ALLOWED_MALE_VOICES = new Set(["Charon", "Puck", "Fenrir"]);
 const EGYPTIAN_TEACHER_PERSONA =
