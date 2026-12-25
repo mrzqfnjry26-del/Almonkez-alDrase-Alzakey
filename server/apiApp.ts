@@ -60,7 +60,7 @@ const STRICT_NEW_CURRICULUM = `
 async function createTextInteraction(
   params: NonStreamCreateParams
 ): Promise<{ text?: string }> {
-  const call = (model: string) =>
+  const callModel = (model: string) =>
     ai.models.generateContent({
       ...params,
       contents: STRICT_NEW_CURRICULUM + "\n\n" + (typeof params.contents === "string" ? params.contents : JSON.stringify(params.contents)),
