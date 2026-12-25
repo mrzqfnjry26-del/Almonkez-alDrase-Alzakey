@@ -56,30 +56,31 @@ const  STRICT_NEW_CURRICULUM = `
 - يُمنع منعاً باتاً وضع أي سؤال أو شرح أو مصطلح من المناهج القديمة الملغاة (ما قبل التطوير الأخير)، وخاصة في علوم ثالثة إعدادي (يُمنع معًا أسئلة المرايا والعدسات، توثيق الميتوزي والميوزي، التكاثر اللاجنسي، المتعة والسرعة القديمة)، بالإضافة إلى جميع الدروس المحذوفة في الدراسات والرياضيات الاجتماعية والعربية لجميع الصفوف.
 - التأكد قبل صياغة أي سؤال أو إجابة أن الدرس فعلياً في كتاب الوزارة المطور 2026/2027.
 ` ;
+async function createTextInteraction(
+  params: NonStreamCreateParams
+): Promise<{ text?: string }> {
+  const callModel = (model: string) =>
+    ai.models.generateContent({
+      ...params,
+      contents: STRICT_NEW_CURRICULUM + "\n\n" + (typeof params.contents === "string" ? params.contents : JSON.stringify(params.contents)),
+      model,
+    });
 
-async  function  createTextInteraction (
-  المعلمات : NonStreamCreateParams
-) : وعد < {  نص ؟: سلسلة نصية  } > {
-  const  callModel = ( model : string ) =>
-    ai.models.generateContent ( {​​​​
-      ... المعلمات ،
-      المحتويات : المنهج الجديد الصارم + " \ n \ n " + ( نوع المعلمات.المحتويات  === " سلسلة نصية " ؟ المعلمات.المحتويات : JSON.stringify ( المعلمات.المحتويات ) ) ,),
-      نموذج،model,
-    });});
+  if (Date.now() < heliumCooldownUntil) {
+    return callModel(FALLBACK_TEXT_MODEL);
+  }
+  try {
+    return await callModel(MODEL);
+  } catch (err) {
+    if (isRateLimitError(err) || String(err).includes("503") || String(err).includes("UNAVAILABLE")) {
+      heliumCooldownUntil = Date.now() + 30 * 60 * 1000;
+      console.warn(`Model ${MODEL} unavailable; switching to ${FALLBACK_TEXT_MODEL}`);
+      return callModel(FALLBACK_TEXT_MODEL);
+    }
+    throw err;
+  }
+}
 
-  إذا كان الوقت الحالي أقل من وقت تبريد الهيليوم حتى {if (Date.now() < heliumCooldownUntil) {
-    إرجاع callModel(FALLBACK_TEXT_MODEL);return callModel(FALLBACK_TEXT_MODEL);
-  }}
-  حاول {try {
-    return await callModel(MODEL);return await callModel(MODEL);
-  } catch (err) {} catch (err) {
-    إذا كان if (isRateLimitError(err) || String(err).includes("503") || String(err).includes("UNAVAILABLE")) {
-      HeliumCooldownUntil = Date.now() + 30 * 60 * 1000;heliumCooldownUntil = Date.now() + 30 * 60 * 1000;
-      console.warn(`وصل النموذج ${MODEL} إلى حصة المستوى المجاني 429؛ سيتم التبديل إلى ${FALLBACK_TEXT_MODEL} لمدة 30 دقيقة.`);console.warn(`Model ${MODEL} hit Free Tier 429 quota; switching to ${FALLBACK_TEXT_MODEL} for 30m.`);
-      إرجاع callModel(FALLBACK_TEXT_MODEL);return callModel(FALLBACK_TEXT_MODEL);
-    }}
-    throw err;throw err;
-  }}
 }
 
 دالة pcm24ToWavBase64(pcmChunks: Buffer[], sampleRate = 24000): string { pcm24ToWavBase64(pcmChunks: Buffer[], sampleRate = 24000): string {
