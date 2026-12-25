@@ -57,7 +57,7 @@ const STRICT_NEW_CURRICULUM = `
 - تأكد قبل صياغة أي سؤال أو إجابة أن الدرس مقرر فعلياً في كتاب الوزارة المطور 2026/2027.
 `;
 
-async function generateWithFallback(
+async function createTextInteraction(
   params: NonStreamCreateParams
 ): Promise<{ text?: string }> {
   const call = (model: string) =>
