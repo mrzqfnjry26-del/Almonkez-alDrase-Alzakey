@@ -17,55 +17,25 @@ app.use((req, res, next) => {
 });
 
 const apiKey = (process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || "").trim();
-const isVertexExpress = apiKey.startsWith("AQ.");
 
-const ai = new GoogleGenAI(
-  isVertexExpress
-    ? {
-        vertexai: true,
-        apiKey,
-        httpOptions: {
-          headers: {
-            "User-Agent": "aistudio-build",
-            "x-goog-api-key": apiKey,
-          },
-        },
-      }
-    : {
-        apiKey,
-        httpOptions: {
-          headers: {
-            "User-Agent": "aistudio-build",
-            "x-goog-api-key": apiKey,
-          },
-        },
-      }
-);
+const ai = new GoogleGenAI({
+  apiKey,
+  httpOptions: {
+    headers: {
+      "x-goog-api-key": apiKey,
+    },
+  },
+});
 
-const liveAi = new GoogleGenAI(
-  isVertexExpress
-    ? {
-        vertexai: true,
-        apiKey,
-        apiVersion: "v1beta",
-        httpOptions: {
-          headers: {
-            "User-Agent": "aistudio-build",
-            "x-goog-api-key": apiKey,
-          },
-        },
-      }
-    : {
-        apiKey,
-        apiVersion: "v1beta",
-        httpOptions: {
-          headers: {
-            "User-Agent": "aistudio-build",
-            "x-goog-api-key": apiKey,
-          },
-        },
-      }
-);
+const liveAi = new GoogleGenAI({
+  apiKey,
+  apiVersion: "v1beta",
+  httpOptions: {
+    headers: {
+      "x-goog-api-key": apiKey,
+    },
+  },
+});
 
 const MODEL = "gemini-2.5-flash";
 const FALLBACK_TEXT_MODEL = "gemini-2.0-flash";
