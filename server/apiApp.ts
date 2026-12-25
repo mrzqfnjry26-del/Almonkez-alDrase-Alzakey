@@ -70,9 +70,10 @@ const liveAi = new GoogleGenAI(
 const MODEL = "gemini-2.5-flash";
 const FALLBACK_TEXT_MODEL = "gemini-2.0-flash";
 const LIVE_MODEL = "gemini-2.5-flash";
-
+const ALLOWED_MALE_VOICES = new Set(["Charon", "Puck", "Fenrir"]);
 const EGYPTIAN_TEACHER_PERSONA =
-  "أنت مدرس مصري شاب دمه خفيف وبتتكلم مصري عامي 100% زي أهل القاهرة والمنيا، ممنوع تتكلم فصحى نهائياً. رد فوراً بجمل قصيرة ومركزة ومباشرة (3 إلى 4 جمل قصيرة كحد أقصى بدون مقدمات طويلة) عشان الصوت يوصلك للطالب في أقل من ثانية.";
+  "أنت معلم مصري خبير تشرح باللهجة المصرية المحببة والمبسطة، أسلوبك مشجع وواضح ومباشر للطلاب.";
+
 const ttsCache = new Map<string, { audioBase64: string; mimeType: string; voice: string; language: string }>();
 const explainCache = new Map<string, Record<string, unknown>>();
 let heliumCooldownUntil = 0;
@@ -89,12 +90,14 @@ type NonStreamCreateParams = Parameters<typeof ai.interactions.create>[0] & {
   stream?: false;
   generation_config?: Record<string, unknown>;
 };
-const  STRICT_NEW_CURRICULUM = `
-[تنبيه إجباري واسم - حظر البناء القديم نهائياً]:
-- التزمت حصرياً بالمنهج المصري المطور الجديد اصدار 2026 / 2027 وطالبة وزارة التربية والتعليم.
-- يُمنع منعاً باتاً وضع أي سؤال أو شرح أو مصطلح من المناهج القديمة الملغاة (ما قبل التطوير الأخير)، وخاصة في علوم ثالثة إعدادي (يُمنع معًا أسئلة المرايا والعدسات، توثيق الميتوزي والميوزي، التكاثر اللاجنسي، المتعة والسرعة القديمة)، بالإضافة إلى جميع الدروس المحذوفة في الدراسات والرياضيات الاجتماعية والعربية لجميع الصفوف.
-- التأكد قبل صياغة أي سؤال أو إجابة أن الدرس فعلياً في كتاب الوزارة المطور 2026/2027.
-` ;
+
+const STRICT_NEW_CURRICULUM = `
+[تنبيه إجباري وحاسم - حظر المنهج القديم نهائياً]:
+1. التزم حصرياً بالمنهج المصري المطور الجديد للعام الدراسي 2026 / 2027 الصادر عن وزارة التربية والتعليم المصرية.
+2. يُمنع منعاً باتاً استخدام أو ذكر أي دروس أو وحدات أو مصطلحات من المنهج القديم الملغى لجميع الصفوف الدراسية.
+3. تأكد قبل صياغة أي شرح أو سؤال أو إجابة أن الدرس مقرر فعلياً في كتب الوزارة المطورة 2026/2027.
+`;
+
 async function createTextInteraction(
   params: NonStreamCreateParams
 ): Promise<{ text?: string }> {
